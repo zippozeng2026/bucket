@@ -1,0 +1,56 @@
+{
+    "version": "0.2.1",
+    "description": "A tiny, fast container runtime for Windows (through WSL 2). Runs your Docker images and works with the docker CLI, Compose and buildx you already use.",
+    "homepage": "https://runkiri.com",
+    "license": "Apache-2.0",
+    "architecture": {
+        "64bit": {
+            "url": "https://github.com/libracoder/kiri/releases/download/v0.2.1/Kiri-0.2.1-x86_64.msi#/Kiri.msi.bin",
+            "hash": "784314423a5f4723415d7ca08799d3700399a8e3f9d8d026b18a5b15cdfeccf5"
+        },
+        "arm64": {
+            "url": "https://github.com/libracoder/kiri/releases/download/v0.2.1/Kiri-0.2.1-arm64.msi#/Kiri.msi.bin",
+            "hash": "b5c52546eaf2e667e1a3dacb2ad400c051eb1e7832345c33d831c3c315cdb36e"
+        }
+    },
+    "notes": [
+        "Kiri is distributed on Windows only as a per-user MSI: it installs to %LOCALAPPDATA%\\Kiri, not into Scoop's apps directory, and needs no administrator rights. This is by design - kiri-win.exe is built to run from that folder.",
+        "The MSI creates the Start Menu shortcut ('Kiri') and the Apps & features entry itself. No Scoop shortcut or bin shim is declared because the executables live outside $dir.",
+        "On first launch Kiri runs its own setup: it installs WSL 2 if needed, imports the Linux engine into a WSL distro, adds %LOCALAPPDATA%\\Kiri\\bin to your user PATH (the kiri / docker CLI), and registers the 'kiri' docker context. Open a new terminal afterwards. If Docker Desktop is installed it stays the default context unless you pass -Default to Kiri's setup.",
+        "Uninstall runs the MSI's own uninstaller. If first-run setup completed, kiri.ps1 -Uninstall -IfSetUp also removes the WSL engine, the PATH entry and the docker context; otherwise only the installed files are removed.",
+        "Kiri keeps its own state (setup.json, the WSL VM disk, WebView2 cache) under %LOCALAPPDATA%\\Kiri and ~/.kiri. It is managed by Kiri, not by Scoop."
+    ],
+    "installer": {
+        "script": [
+            "$msi = Join-Path $dir 'Kiri.msi.bin'",
+            "$p = Start-Process msiexec.exe -ArgumentList @('/i', ('\"' + $msi + '\"'), '/qn', '/norestart') -Wait -PassThru",
+            "if ($p.ExitCode -notin @(0, 3010)) { throw \"Kiri MSI installation failed with exit code $($p.ExitCode).\" }",
+            "if ($p.ExitCode -eq 3010) { warn 'A restart is required to complete the installation.' }"
+        ]
+    },
+    "post_install": [
+        "info 'Kiri installed. Launch it once from the Start Menu to run first-time setup (WSL 2, docker context and the kiri / docker CLI on PATH).'"
+    ],
+    "uninstaller": {
+        "script": [
+            "$msi = Join-Path $dir 'Kiri.msi.bin'",
+            "if (!(Test-Path $msi)) { throw 'Kiri.msi.bin is missing from the install directory; cannot uninstall cleanly.' }",
+            "$p = Start-Process msiexec.exe -ArgumentList @('/x', ('\"' + $msi + '\"'), '/qn', '/norestart') -Wait -PassThru",
+            "if ($p.ExitCode -notin @(0, 3010)) { throw \"Kiri MSI uninstallation failed with exit code $($p.ExitCode).\" }",
+            "if ($p.ExitCode -eq 3010) { warn 'A restart is required to complete the uninstallation.' }"
+        ]
+    },
+    "checkver": {
+        "github": "https://github.com/libracoder/kiri"
+    },
+    "autoupdate": {
+        "architecture": {
+            "64bit": {
+                "url": "https://github.com/libracoder/kiri/releases/download/v$version/Kiri-$version-x86_64.msi#/Kiri.msi.bin"
+            },
+            "arm64": {
+                "url": "https://github.com/libracoder/kiri/releases/download/v$version/Kiri-$version-arm64.msi#/Kiri.msi.bin"
+            }
+        }
+    }
+}
