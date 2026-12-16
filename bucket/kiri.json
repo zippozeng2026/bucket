@@ -1,16 +1,16 @@
 {
-    "version": "0.2.1",
+    "version": "0.3.3",
     "description": "A tiny, fast container runtime for Windows (through WSL 2). Runs your Docker images and works with the docker CLI, Compose and buildx you already use.",
     "homepage": "https://runkiri.com",
     "license": "Apache-2.0",
     "architecture": {
         "64bit": {
-            "url": "https://github.com/libracoder/kiri/releases/download/v0.2.1/Kiri-0.2.1-x86_64.msi#/Kiri.msi.bin",
-            "hash": "784314423a5f4723415d7ca08799d3700399a8e3f9d8d026b18a5b15cdfeccf5"
+            "url": "https://github.com/libracoder/kiri/releases/download/v0.3.3/Kiri-0.3.3-x86_64.msi#/Kiri.msi.bin",
+            "hash": "c7efec1af862a8ee88981ed194a04197c563f36a2a1bace2fb83a4ee4a2acc9a"
         },
         "arm64": {
-            "url": "https://github.com/libracoder/kiri/releases/download/v0.2.1/Kiri-0.2.1-arm64.msi#/Kiri.msi.bin",
-            "hash": "b5c52546eaf2e667e1a3dacb2ad400c051eb1e7832345c33d831c3c315cdb36e"
+            "url": "https://github.com/libracoder/kiri/releases/download/v0.3.3/Kiri-0.3.3-arm64.msi#/Kiri.msi.bin",
+            "hash": "d9d8e03194f10f3a81fb4735222ba136c88f3ebc5359313252ccab4a75f267dd"
         }
     },
     "notes": [
@@ -28,9 +28,7 @@
             "if ($p.ExitCode -eq 3010) { warn 'A restart is required to complete the installation.' }"
         ]
     },
-    "post_install": [
-        "info 'Kiri installed. Launch it once from the Start Menu to run first-time setup (WSL 2, docker context and the kiri / docker CLI on PATH).'"
-    ],
+    "post_install": "info 'Kiri installed. Launch it once from the Start Menu to run first-time setup (WSL 2, docker context and the kiri / docker CLI on PATH).'",
     "uninstaller": {
         "script": [
             "$msi = Join-Path $dir 'Kiri.msi.bin'",
